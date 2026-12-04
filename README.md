@@ -1,6 +1,6 @@
 # Meu laboratório web
 
-Este é um projeto pessoal criado para brincar, aprender e experimentar com desenvolvimento web. Vou evoluí-lo aos poucos conforme aprendo coisas novas.
+Este é um projeto pessoal criado para brincar, aprender e experimentar com desenvolvimento web. Vou evoluí-lo aos poucos para treinos.
 
 ## O que tem por enquanto
 
