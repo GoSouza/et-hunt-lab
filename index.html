@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Caça ao ET</title>
+  <style>
+    /* 1. Cores e estilos gerais da página */
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0b1020;
+      color: #f8fafc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 15% 15%, #27336b88, transparent 38%),
+        radial-gradient(ellipse at 85% 85%, #552c6a66, transparent 35%),
+        #0b1020;
+    }
+
+    /* 2. Cartão principal e textos do cabeçalho */
+    .card {
+      width: min(100%, 620px);
+      padding: clamp(22px, 5vw, 42px);
+      border: 1px solid #ffffff1c;
+      border-radius: 28px;
+      background: #151b2bd9;
+      box-shadow: 0 24px 80px #0008;
+      backdrop-filter: blur(14px);
+    }
+
+    header { text-align: center; }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #a5b4fc;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 8vw, 3.5rem);
+      letter-spacing: -.06em;
+    }
+
+    .subtitle {
+      margin: 10px 0 26px;
+      color: #aab4ca;
+      line-height: 1.6;
+    }
+
+    /* 3. Placar do jogo */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      min-width: 112px;
+      padding: 10px 16px;
+      border: 1px solid #ffffff14;
+      border-radius: 14px;
+      background: #ffffff08;
+      color: #aab4ca;
+      font-size: .8rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 3px;
+      color: #fff;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4. Área espacial onde o ET aparece */
+    .arena {
+      position: relative;
+      height: clamp(230px, 55vw, 320px);
+      overflow: hidden;
+      border: 1px solid #ffffff1a;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 20% 30%, #ffffffa6 0 1px, transparent 2px),
+        radial-gradient(circle at 72% 22%, #ffffff85 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 76%, #ffffff85 0 1px, transparent 2px),
+        radial-gradient(circle at 35% 83%, #ffffffa6 0 1px, transparent 2px),
+        radial-gradient(ellipse at center, #202b50, #111729 75%);
+      background-size: auto, auto, auto, auto, cover;
+    }
+
+    /* 5. Aparência e movimento do ET */
+    .target {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border: 1px solid #ffffff55;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #a78bfa, #6d5bd0);
+      box-shadow: 0 8px 30px #8b5cf688;
+      font-size: 2rem;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.6) rotate(-12deg);
+      transition: left .18s ease, top .18s ease, transform .18s ease, opacity .18s ease;
+    }
+
+    .arena.playing .target {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1) rotate(0);
+    }
+
+    .target:active { transform: translate(-50%, -50%) scale(.88) !important; }
+
+    /* 6. Mensagens, botões e acessibilidade */
+    .message {
+      min-height: 26px;
+      margin: 14px 0 18px;
+      color: #c4b5fd;
+      text-align: center;
+      font-weight: 650;
+    }
+
+    .actions { text-align: center; }
+
+    .start {
+      padding: 13px 24px;
+      border: 0;
+      border-radius: 14px;
+      background: #a78bfa;
+      color: #171326;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .start:hover { background: #c4b5fd; transform: translateY(-2px); }
+    .start:focus-visible, .target:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    .hint {
+      margin: 14px 0 0;
+      color: #73809b;
+      font-size: .8rem;
+    }
+
+    /* Reduz animações para quem prefere menos movimento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Título e instruções do jogo -->
+    <header>
+      <p class="eyebrow">Um mini game espacial</p>
+      <h1>Caça ao ET <span aria-hidden="true">👾</span></h1>
+      <p class="subtitle">O ET está fugindo! Clique nele o máximo de vezes antes que o tempo acabe.</p>
+    </header>
+
+    <!-- Pontuação e tempo restante -->
+    <section class="stats" aria-label="Placar">
+      <div class="stat">Pontos<strong id="score">0</strong></div>
+      <div class="stat">Tempo<strong><span id="time">20</span>s</strong></div>
+    </section>
+
+    <!-- Área clicável onde o ET vai se esconder -->
+    <div class="arena" id="arena" aria-label="Área do jogo">
+      <button class="target" id="target" type="button" aria-label="Capturar o ET">👾</button>
+    </div>
+
+    <!-- Resultado, botão para iniciar e dica -->
+    <p class="message" id="message" aria-live="polite">Pronto para a missão?</p>
+    <div class="actions">
+      <button class="start" id="start" type="button">Começar missão</button>
+      <p class="hint">Dica: reflexos rápidos rendem mais pontos ✨</p>
+    </div>
+  </main>
+
+  <script>
+    // 1. Guarda referências aos elementos da página
+    const arena = document.querySelector("#arena");
+    const target = document.querySelector("#target");
+    const scoreDisplay = document.querySelector("#score");
+    const timeDisplay = document.querySelector("#time");
+    const message = document.querySelector("#message");
+    const startButton = document.querySelector("#start");
+
+    // 2. Estado atual do jogo
+    let score = 0;
+    let timeLeft = 20;
+    let timerId;
+
+    // 3. Escolhe uma posição aleatória para o ET
+    function moveTarget() {
+      const padding = 42;
+      const x = padding + Math.random() * (100 - padding * 2);
+      const y = padding + Math.random() * (100 - padding * 2);
+      target.style.left = `${x}%`;
+      target.style.top = `${y}%`;
+    }
+
+    // 4. Encerra a partida e mostra o resultado
+    function finishGame() {
+      clearInterval(timerId);
+      arena.classList.remove("playing");
+      message.textContent = `Missão encerrada! Você capturou ${score} ${score === 1 ? "ET" : "ETs"}!`;
+      startButton.textContent = "Jogar de novo";
+    }
+
+    // 5. Reinicia o placar e começa a contagem regressiva
+    function startGame() {
+      clearInterval(timerId);
+      score = 0;
+      timeLeft = 20;
+      scoreDisplay.textContent = score;
+      timeDisplay.textContent = timeLeft;
+      message.textContent = "Vai! Capture o ET!";
+      startButton.textContent = "Recomeçar";
+      arena.classList.add("playing");
+      moveTarget();
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        timeDisplay.textContent = timeLeft;
+        if (timeLeft <= 0) finishGame();
+      }, 1000);
+    }
+
+    // 6. Cada clique no ET soma um ponto e o move de lugar
+    target.addEventListener("click", () => {
+      if (!arena.classList.contains("playing")) return;
+      score += 1;
+      scoreDisplay.textContent = score;
+      moveTarget();
+    });
+
+    startButton.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
