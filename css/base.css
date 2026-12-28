@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  --page-bg: #0b1020;
+  --surface-bg: #151b2bd9;
+  --text-primary: #f8fafc;
+  --text-muted: #aab4ca;
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --accent-dark: #171326;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
