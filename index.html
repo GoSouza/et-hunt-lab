@@ -5,34 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
   <title>Caça ao ET</title>
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <script src="assets/js/game.js" defer></script>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/game.css">
+  <script src="js/state.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <main class="card">
+  <main class="game-shell">
     <!-- Título e instruções do jogo -->
-    <header>
-      <p class="eyebrow">Um mini game espacial</p>
-      <h1>Caça ao ET <span aria-hidden="true">👾</span></h1>
-      <p class="subtitle">O ET está fugindo! Clique nele o máximo de vezes antes que o tempo acabe.</p>
+    <header class="game-header">
+      <p class="game-header__eyebrow">Um mini game espacial</p>
+      <h1 class="game-header__title">Caça ao ET <span aria-hidden="true">👾</span></h1>
+      <p class="game-header__subtitle">O ET está fugindo! Clique nele o máximo de vezes antes que o tempo acabe.</p>
     </header>
 
     <!-- Pontuação e tempo restante -->
-    <section class="stats" aria-label="Placar">
-      <div class="stat">Pontos<strong id="score">0</strong></div>
-      <div class="stat">Tempo<strong><span id="time">20</span>s</strong></div>
+    <section class="hud-bar" aria-label="Placar">
+      <div class="hud-bar__item">Pontos<strong class="hud-bar__value" id="score-value">0</strong></div>
+      <div class="hud-bar__item">Tempo<strong class="hud-bar__value"><span id="time-value">20</span>s</strong></div>
     </section>
 
     <!-- Área clicável onde o ET vai se esconder -->
-    <div class="arena" id="arena" aria-label="Área do jogo">
-      <button class="target" id="target" type="button" aria-label="Capturar o ET">👾</button>
+    <div class="game-board" id="game-board" aria-label="Área do jogo">
+      <button class="target-et" id="target-et" type="button" aria-label="Capturar o ET">👾</button>
     </div>
 
     <!-- Resultado, botão para iniciar e dica -->
-    <p class="message" id="message" aria-live="polite">Pronto para a missão?</p>
-    <div class="actions">
-      <button class="start" id="start" type="button">Começar missão</button>
-      <p class="hint">Dica: reflexos rápidos rendem mais pontos ✨</p>
+    <p class="game-status" id="game-status" aria-live="polite">Pronto para a missão?</p>
+    <div class="game-actions">
+      <button class="btn-primary" id="btn-start" type="button">Começar missão</button>
+      <p class="game-actions__hint">Dica: reflexos rápidos rendem mais pontos ✨</p>
     </div>
   </main>
 
